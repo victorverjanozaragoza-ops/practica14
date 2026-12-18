@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de IA Local · Práctica 14 — Grupo 4</title>
+  <style>
+    :root {
+      --bg: #f6faf8;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #047857;
+      --accent-dark: #064e3b;
+      --accent-soft: #ecfdf5;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: #fff;
+      padding: 2.4rem 1.25rem 2rem;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+    h1 { margin: 0 0 0.45rem; font-size: clamp(1.65rem, 3vw, 2.25rem); }
+    .subtitle { margin: 0 0 1.2rem; opacity: 0.9; font-size: 1.02rem; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+    }
+    .meta-box {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.9rem;
+    }
+    .meta-box strong {
+      display: block; font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.04em; opacity: 0.85; margin-bottom: 0.15rem;
+    }
+    nav.toc {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    nav.toc .container {
+      display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.65rem 1.25rem;
+    }
+    nav.toc a {
+      white-space: nowrap; text-decoration: none; color: var(--muted);
+      font-size: 0.88rem; font-weight: 500; padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+    }
+    nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+    main { padding: 2rem 0 3.5rem; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.65rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+      scroll-margin-top: 4.5rem;
+    }
+    h2 {
+      margin: 0 0 1rem; font-size: 1.35rem;
+      border-bottom: 2px solid var(--surface-alt); padding-bottom: 0.45rem;
+    }
+    h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; color: var(--accent-dark); }
+    p { margin: 0 0 0.85rem; }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; }
+    .num { text-align: center; }
+    .media-row { font-weight: 700; background: var(--accent-soft); }
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    figure {
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    figure img { width: 100%; height: auto; display: block; }
+    figcaption {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .story-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      background: #fcfdff;
+    }
+    .story-card h4 { margin: 0 0 0.5rem; font-size: 0.96rem; color: var(--accent); }
+    .story-text {
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      color: #1e293b;
+      margin: 0;
+    }
+    .badge-ok {
+      display: inline-block; background: var(--ok-soft); color: var(--ok);
+      font-size: 0.78rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px;
+    }
+    .highlight-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+    code {
+      background: var(--surface-alt);
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.86rem; padding: 1rem 1rem 2.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Laboratorio de IA Local · Práctica 14</h1>
+      <p class="subtitle">Evaluación de Qwen3 1.7B y Qwen3 4B (Q4_K_M) en LM Studio — Grupo 4</p>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Módulo</strong>14. IA en tu ordenador: LM Studio y Ollama</div>
+        <div class="meta-box"><strong>Grupo y equipo</strong>Grupo 4 · Mac mini Apple M4 (16 GB)</div>
+        <div class="meta-box"><strong>Pareja de modelos</strong>Qwen3 1.7B (Q4_K_M) y Qwen3 4B (Q4_K_M)</div>
+        <div class="meta-box"><strong>Experimento del grupo</strong>Top P 0,5 frente a 1 (Temperatura 1)</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Navegación de secciones">
+    <div class="container">
+      <a href="#s1">1. Hardware</a>
+      <a href="#s2">2. Carga y memoria</a>
+      <a href="#s3">3. Benchmark</a>
+      <a href="#s4">4. Muestreo</a>
+      <a href="#s5">5. Documento</a>
+      <a href="#s6">6. Preset</a>
+      <a href="#s7">7. Experimento</a>
+      <a href="#s8">Análisis final</a>
+      <a href="#s9">Uso de IA</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="s1">
+      <h2>1. Hardware del equipo</h2>
+      <p>Todo el laboratorio se ejecutó en un equipo <strong>Apple M4</strong> (ARM64) con <strong>16,00 GB de RAM unificada</strong>. Según el panel Hardware de LM Studio, la GPU Metal dispone de hasta <strong>11,84 GB de VRAM</strong>, capacidad de sobra para descargar todas las capas de ambos modelos en la tarjeta gráfica.</p>
+      <figure>
+        <img src="img/01-hardware.jpg" alt="Ajustes de Hardware en LM Studio" />
+        <figcaption>Captura completa de Ajustes → Hardware en LM Studio: Apple M4, 16,00 GB RAM unificada y 11,84 GB VRAM Metal.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s2">
+      <h2>2. Memoria estimada al cargar según el contexto</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo (GGUF)</th>
+              <th class="num">Contexto 4 096 tokens</th>
+              <th class="num">Contexto 32 768 tokens</th>
+              <th class="num">Incremento (caché KV)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Qwen3 1.7B Q4_K_M</strong></td>
+              <td class="num">1,47 GB</td>
+              <td class="num">2,99 GB</td>
+              <td class="num">+1,52 GB</td>
+            </tr>
+            <tr>
+              <td><strong>Qwen3 4B Q4_K_M</strong></td>
+              <td class="num">2,82 GB</td>
+              <td class="num">3,84 GB</td>
+              <td class="num">+1,02 GB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Al pasar la ventana de contexto de <strong>4 096</strong> a <strong>32 768 tokens</strong>, la memoria estimada aumenta de forma notable en los dos modelos GGUF: <strong>Qwen3 1.7B</strong> sube de <strong>1,47 GB a 2,99 GB</strong> (+1,52 GB) y <strong>Qwen3 4B</strong> pasa de <strong>2,82 GB a 3,84 GB</strong> (+1,02 GB). La causa es la <strong>caché KV</strong>, que guarda los vectores intermedios de atención de todos los tokens previos para acelerar la generación. Cuanto más contexto se habilita, mayor es el bloque de memoria que reserva LM Studio al cargar el modelo.</p>
+      <div class="img-grid">
+        <figure>
+          <img src="img/02-qwen17b-4096.jpg" alt="Qwen3 1.7B contexto 4096" />
+          <figcaption>Qwen3 1.7B Q4_K_M · Contexto 4 096 → 1,47 GB.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/02-qwen17b-32768.jpg" alt="Qwen3 1.7B contexto 32768" />
+          <figcaption>Qwen3 1.7B Q4_K_M · Contexto 32 768 → 2,99 GB.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/02-qwen4b-4096.jpg" alt="Qwen3 4B contexto 4096" />
+          <figcaption>Qwen3 4B Q4_K_M · Contexto 4 096 → 2,82 GB.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/02-qwen4b-32768.jpg" alt="Qwen3 4B contexto 32768" />
+          <figcaption>Qwen3 4B Q4_K_M · Contexto 32 768 → 3,84 GB.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="s3">
+      <h2>3. Benchmark de rendimiento (media de 3 ejecuciones)</h2>
+      <p>Lanzamos las cinco preguntas oficiales tres veces seguidas en cada modelo con <strong>temperatura 0</strong> y <strong>Think desactivado</strong>. <strong>Qwen3 1.7B</strong> obtuvo una media de <strong>72,9 tok/s</strong> y <strong>0,030 s</strong> de latencia inicial, frente a los <strong>34,8 tok/s</strong> y <strong>0,056 s</strong> de <strong>Qwen3 4B</strong> (una ventaja superior al 100 % en velocidad para el modelo pequeño). Se observó que la primera ejecución de cada pregunta tarda más en emitir el primer token que las repeticiones posteriores. En cuanto a exactitud, los dos resolvieron bien la hora del tren (12:15), pero ambos fallaron la expresión idiomática inglesa traduciendo literalmente <em>«at first hour»</em> / <em>«at the first hour»</em>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pregunta</th>
+              <th class="num">Qwen3 1.7B: 1.er token</th>
+              <th class="num">Qwen3 1.7B: tok/s</th>
+              <th class="num">Qwen3 4B: 1.er token</th>
+              <th class="num">Qwen3 4B: tok/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Fotosíntesis</td><td class="num">0,027 s</td><td class="num">72,1</td><td class="num">0,053 s</td><td class="num">35,3</td></tr>
+            <tr><td>2. Cinco consejos</td><td class="num">0,023 s</td><td class="num">73,7</td><td class="num">0,050 s</td><td class="num">34,9</td></tr>
+            <tr><td>3. Traducción</td><td class="num">0,024 s</td><td class="num">73,1</td><td class="num">0,051 s</td><td class="num">33,4</td></tr>
+            <tr><td>4. Tren</td><td class="num">0,033 s</td><td class="num">72,7</td><td class="num">0,075 s</td><td class="num">35,1</td></tr>
+            <tr><td>5. Poema</td><td class="num">0,045 s</td><td class="num">72,6</td><td class="num">0,050 s</td><td class="num">35,4</td></tr>
+            <tr class="media-row"><td>Media</td><td class="num">0,030 s</td><td class="num">72,9</td><td class="num">0,056 s</td><td class="num">34,8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <img src="img/grafica-benchmark.png" alt="Gráfica de velocidad y tiempo al primer token" />
+        <figcaption>Comparativa gráfica de velocidad (tok/s) y tiempo hasta el primer token (s) — media de tres ejecuciones con Temperatura 0 y Think desactivado.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s4">
+      <h2>4. Muestreo: principio de un cuento sobre «una farola que habla»</h2>
+      <p>Ejecutado con <strong>Qwen3 1.7B Q4_K_M</strong> (Think desactivado) probando cuatro ajustes distintos:</p>
+      <div class="story-grid">
+        <div class="story-card">
+          <h4>Temperatura 0,2</h4>
+          <p class="story-text">**Principio del cuento:**
+
+En un pequeño pueblo tranquilo, donde las calles se extendían como ríos quietos y los árboles cantaban bajo el sol de verano, vivía una farola que no era como las demás. Esta farola, tallada en madera y adornada con flores y cintas, tenía un corazón de fuego que brillaba siempre. Sin embargo, su voz no era la de los otros faroles —era la de un hablante de verdad.
+
+Un día, mientras observaba el cielo despejado, la farola decidió hablar por primera vez. Su voz resonó en las calles y llegó a oídos de todos: un niño que buscaba su padre, una mujer que lloraba por un amor perdido, un hombre que deseaba encontrar paz. La farola no solo habló, sino que también enseñó a los demás qué era la verdadera luz del corazón.
+
+Y así, el pueblo se convirtió en un lugar donde cada persona podía hablar y sentirse escuchada. La farola, aunque ya no brillaba con el mismo fuego, seguía siendo una guía para quienes querían encontrar su voz.</p>
+        </div>
+        <div class="story-card">
+          <h4>Temperatura 1</h4>
+          <p class="story-text">**Principio del cuento:**
+
+En un pequeño pueblo tranquilo, donde la luz de la luna brillaba con su dulce calidez, vive una farola antigua, sabia y amable. Ella no solo ilumina el camino de los pueblitos, sino que también habla, aunque ya hace décadas que se ha convertido en un mito. Cada noche, cuando la luna se eleva, la farola abre sus ojos brillantes y habla a quienes pasan por su lado: a los niños que corren hacia casa, a los adultos que caminan con paso lento, y a los viejos que miran el cielo con dulce expectación.
+
+Y así, con una voz suave y una mirada que parece haber sido eterna, la farola sigue hablando, enseñando lecciones sobre vida, amistad y la importancia de ser siempre lo que se es.</p>
+        </div>
+        <div class="story-card">
+          <h4>Temperatura 1,6</h4>
+          <p class="story-text">**Principio del cuento:**
+
+En un pequeño pueblo donde la quietud se mantenía como un sueño, habitaba una farola de cristal brillante, cuyas luces iluminaban las calles con calidez y elegancia. Se llamaba Lucia, y aunque no hablaba nunca, su mirada era sabia y sus brazos largos podían alcanzar los más lejanos destellos del cielo.
+
+Un día, un niño llegó a la plaza y cayó pesadamente en el balde de la farola. La farola, por un momento, se volvió consciente. Sus ojos brillaron con emoción, y con un grito que apenas logró salir, se levantó del suelo, extendió sus brazos y alzó el niño hacia lo más alto del cielo.
+
+Desde entonces, la farola comenzó a hablar, y su voz llegó a todos los rincones del pueblo. Las personas se sorprendieron cuando, de un salto, podía recordar sus errores y ofrecer consuelo con una mirada que lograba ver el corazón de aquel que se acurrucaba en su brazo.
+
+Y así, la farola de cristal, que antes solo brillaba con luz, ahora brilla con vida.</p>
+        </div>
+        <div class="story-card">
+          <h4>Temperatura 1 + Top K 1</h4>
+          <p class="story-text">**Principio del cuento:**
+
+En un pequeño pueblo tranquilo, donde las calles se extendían como ríos quietos y los árboles cantaban bajo el sol de verano, vivía una farola llamada Lila. Con su brillo eterno y sus ojos brillantes como estrellas, Lila era la única que nunca se callaba. Cada noche, cuando el mundo dormitaba, ella hablaba con los vecinos, escuchaba las historias de los niños y compartía sus secretos con aquellos que le preguntaban.
+
+Un día, un niño llamado Marco llegó a su puerta, lleno de miedo. Le dijo que había visto una sombra en la oscuridad. Lila, sin dudarlo, se acercó y lo invadió con su voz: &quot;Marco, no temas. Yo soy tu guía, tu amigo. Ven, te mostraré el camino hacia el mundo que aún no has visto.&quot;
+
+Y así comenzó una aventura que cambiaría la vida de Marco y de Lila.</p>
+        </div>
+      </div>
+      <p>Al modificar la temperatura en <strong>Qwen3 1.7B</strong> sobre el inicio de un cuento de una farola que habla, observamos cómo <strong>0,2</strong> produce una redacción conservadora, mientras que <strong>1</strong> y <strong>1,6</strong> diversifican el vocabulario y la escena. En cambio, al combinar <strong>temperatura 1 con Top K = 1</strong>, el muestreo se vuelve determinista porque solo sobrevive la palabra con mayor probabilidad: en dos ejecuciones distintas obtuvimos exactamente la misma salida.</p>
+    </section>
+
+    <section id="s5">
+      <h2>5. Trabajo con documentos: reglamento del planetario</h2>
+      <p>Cargamos <code>reglamento-planetario.txt</code> en LM Studio, que inyectó el texto íntegro en la conversación (<code>inject-full-content</code>). Las tres preguntas asignadas al Grupo 4 fueron contestadas con total precisión según los artículos 1, 3 y 8. Además, ante la pregunta trampa sobre cafetería y aparcamiento gratuito, el modelo reconoció que el documento no contenía esa información y evitó alucinar.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pregunta</th>
+              <th>Respuesta del modelo</th>
+              <th>Comprobación en el reglamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>(a) ¿Cuánto paga una familia de cinco el primer miércoles de mes?</td>
+              <td>«En el primer miércoles de cada mes, la entrada es gratuita para todo el público. Por lo tanto, una familia de cinco no pagaría nada.»</td>
+              <td><span class="badge-ok">Correcta</span> Artículo 3: entrada gratuita para todo el público el primer miércoles de cada mes (0 €).</td>
+            </tr>
+            <tr>
+              <td>(b) ¿Qué horario tiene un martes de julio?</td>
+              <td>«En julio, que es un mes entre junio y septiembre, el horario de un martes de julio es de 11.00 h a 21.30 h.»</td>
+              <td><span class="badge-ok">Correcta</span> Artículo 1: abre de martes a domingo; de junio a septiembre de 11.00 a 21.30 h.</td>
+            </tr>
+            <tr>
+              <td>(c) ¿Qué pasa con un objeto perdido al cabo de un mes?</td>
+              <td>«Se guardan en la taquilla durante 30 días. Pasado ese plazo, se entregan al Ayuntamiento.»</td>
+              <td><span class="badge-ok">Correcta</span> Artículo 8: se guardan 30 días en taquilla y después pasan al Ayuntamiento.</td>
+            </tr>
+            <tr>
+              <td>(d) ¿El planetario tiene cafetería o aparcamiento gratuito? <em>(fuera del documento)</em></td>
+              <td>«No se menciona la existencia de una cafetería […] tampoco se indica si el aparcamiento es gratuito o no; no está confirmado en el reglamento.»</td>
+              <td><span class="badge-ok">Correcta</span> No inventa ni alucina información ausente.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="img-grid">
+        <figure>
+          <img src="img/05-documento-1.jpg" alt="Preguntas 1 y 2 sobre el reglamento" />
+          <figcaption>Inyección completa del documento (<code>inject-full-content</code>) y respuestas a las preguntas (a) y (b).</figcaption>
+        </figure>
+        <figure>
+          <img src="img/05-documento-2.jpg" alt="Preguntas 3 y 4 sobre el reglamento" />
+          <figcaption>Respuestas a la pregunta (c) y a la pregunta fuera del documento (cafetería / aparcamiento).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2>6. Preset personalizado: «Tutor Asir»</h2>
+      <p>Configuramos el preset personalizado <strong>Tutor Asir</strong> definiendo un <em>System Prompt</em> orientado a administración de sistemas Linux y redes para 2.º de ASIR, exigiendo un comando real y una recomendación final de seguridad. En la prueba práctica sobre puertos abiertos en Linux, devolvió <code>sudo netstat -tulnp</code> y <code>sudo ss -tulnp</code>, explicó sus parámetros y añadió el consejo de restringir accesos con <code>ufw</code> o <code>iptables</code>.</p>
+      <figure>
+        <img src="img/06-preset.jpg" alt="Preset Tutor Asir en LM Studio" />
+        <figcaption>Preset «Tutor Asir» guardado en LM Studio con System Prompt técnico de 2.º de ASIR y prueba en directo.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s7">
+      <h2>7. Experimento del Grupo 4: Top P 0,5 frente a 1 (Temperatura 1)</h2>
+      <p>El experimento específico del Grupo 4 consistió en generar el cuento de la farola que habla con <strong>Qwen3 1.7B</strong> a temperatura 1 comparando <strong>Top P = 0,5</strong> y <strong>Top P = 1</strong>. Con <strong>Top P = 0,5</strong> (71,82 tok/s) el relato mantuvo coherencia y gramática natural al limitar la selección al 50 % más probable de tokens. Con <strong>Top P = 1</strong> (72,58 tok/s), al no recortar la cola de probabilidades, el modelo introdujo palabras anómalas (<em>«quietela»</em>) e incongruencias de escenario. Queda claro que ajustar <code>Top P</code> controla la calidad cuando se trabaja con temperaturas altas.</p>
+      <div class="img-grid">
+        <figure>
+          <img src="img/07-top-p-05.jpg" alt="Cuento con Top P 0.5 y Temperatura 1" />
+          <figcaption>Qwen3 1.7B · Temperatura 1 + Top P 0,5 (71,82 tok/s, 252 tokens): texto coherente y vocabulario estable.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/07-top-p-10.jpg" alt="Cuento con Top P 1 y Temperatura 1" />
+          <figcaption>Qwen3 1.7B · Temperatura 1 + Top P 1 (72,58 tok/s, 294 tokens): mayor dispersión y errores léxicos («quietela»).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2>Análisis final: qué modelo elegiríamos y para qué</h2>
+      <div class="highlight-box">
+        <p style="margin-bottom: 0;">Con los datos medidos en nuestro Mac mini Apple M4 (16 GB unificados, 11,84 GB de VRAM Metal), ambos modelos en cuantización Q4_K_M caben cómodamente en GPU incluso con 32 768 tokens de contexto (2,99 GB en 1.7B y 3,84 GB en 4B). La decisión entre uno y otro depende de la tarea: <strong>Qwen3 1.7B</strong> genera a <strong>72,9 tok/s</strong> (0,030 s de primer token), más del doble que <strong>Qwen3 4B</strong> (<strong>34,8 tok/s</strong> y 0,056 s), por lo que lo elegiría para consultas inmediatas, borradores breves o pruebas rápidas donde importe la inmediatez y gastar poca memoria. En cambio, para estudio técnico de ASIR con presets de Linux/redes, consultas sobre documentos adjuntos o redacciones más cuidadas, me quedo con <strong>Qwen3 4B</strong>: a 34,8 tok/s sigue respondiendo más rápido de lo que se puede leer, ocupa menos de 4 GB en nuestro M4 y ofrece mayor consistencia en las respuestas.</p>
+      </div>
+    </section>
+
+    <section id="s9">
+      <h2>Declaración de uso de IA</h2>
+      <p style="margin-bottom: 0;">Hemos empleado LM Studio para correr Qwen3 1.7B y Qwen3 4B en local y un asistente de IA como apoyo para preparar el script del benchmark, generar el archivo Excel con las medias y estructurar esta documentación HTML. Cada captura, cifra de memoria y comprobación sobre el reglamento fue verificada manualmente en el Mac del aula, eliminando cualquier dato personal de la web.</p>
+    </section>
+  </main>
+
+  <footer>
+    Práctica 14 · Grupo 4 · 2.º ASIR · IES Calderón de la Barca · Mac mini Apple M4 (16 GB)
+  </footer>
+</body>
+</html>
